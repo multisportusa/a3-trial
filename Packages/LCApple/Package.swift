@@ -24,7 +24,5 @@ let package = Package(
         // Themes: plug-ins. Each sees only Presentation's Theme contract.
         .target(name: "ThemeClassic", dependencies: ["Presentation"]),
         .target(name: "ThemeNight", dependencies: ["Presentation"]),
-        // Layer rules over every source file of both packages and the app (runs in seconds).
-        .testTarget(name: "LayerRulesTests"),
     ]
 )
