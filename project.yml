@@ -54,4 +54,3 @@ schemes:
       targets:
         - package: LCCore/DomainTests
         - package: LCCore/ApplicationTests
-        - package: LCApple/LayerRulesTests

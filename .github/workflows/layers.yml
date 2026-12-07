@@ -1,0 +1,27 @@
+# Trusted layer check. GitHub runs MAIN's copy of this file (pull_request_target), which builds MAIN's judge
+# (Tools/LayerRules) and reads MAIN's map (Architecture/layers.json). The PR's files are fetched as data and only read
+# as text: nothing from the PR is built, run or loaded. Nothing from the PR (title, branch, body) reaches a shell line;
+# the PR number is the only value taken from the event. Read-only token, no secrets, no cache, no third-party actions.
+# Allowed by a repository Actions policy for this file only (GitHub blocks pull_request_target by default since 2 Dec 2026).
+name: layers
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    container: swift:6.0@sha256:646507d024af87c2539365aefdcf55ec045ea8b3dc53d05d468fe1908fe7f7c3
+    timeout-minutes: 15
+    steps:
+      - name: Judge (main's engine and map)
+        run: git init -q judge && git -C judge fetch -q --depth 1 "https://github.com/${{ github.repository }}" "${{ github.sha }}" && git -C judge checkout -q FETCH_HEAD
+      - name: Data (the PR's files; never built or run)
+        env:
+          N: ${{ github.event.pull_request.number }}
+        run: git init -q pr && git -C pr fetch -q --depth 1 "https://github.com/${{ github.repository }}" "refs/pull/$N/head" && git -C pr checkout -q FETCH_HEAD
+      - name: Build main's judge
+        run: swift build -c release --package-path judge/Tools/LayerRules
+      - name: Judge the PR's files with main's map
+        run: judge/Tools/LayerRules/.build/release/layer-rules --root pr --map judge/Architecture/layers.json

@@ -14,8 +14,10 @@ What holds the layers (no custom tooling):
    Shown 5 Dec on a clean build ("unable to resolve module dependency: 'Device'"). A stale local build folder let the
    same breach compile once, so the gate always builds clean, and rule 3 catches it either way.
 2. Linux: LCCore builds on Linux in CI, so no Apple UI or device framework can enter Domain or Application.
-3. `LayerRulesTests` (seconds): the allowed imports per layer, Apple frameworks included; a new target without a rule
-   fails; planted breaches prove the test reads what it should.
+3. The layer judge, required check `layers` (seconds): `Tools/LayerRules` reads every file as text against
+   `Architecture/layers.json`: the imports each layer may use (Apple frameworks included), every Swift file in a
+   declared place, no symlinks, no C or Objective-C. GitHub runs main's copy of it on every pull request, so a pull
+   request cannot weaken the judge that judges it. It runs its planted breaches before every judgement.
 4. Git: work on branches, pull requests, branch protection on `main`, `CODEOWNERS` on the rules.
 
 Themes and templates are presentation plug-ins: `Theme` (colours, fonts) and `BoardTemplate` (row layout) are
@@ -30,7 +32,8 @@ Run:
 ```
 xcodegen generate && open LondonCommuter.xcodeproj
 swift test --package-path Packages/LCCore
-swift test --package-path Packages/LCApple
+swift build --package-path Packages/LCApple
+git ls-files -z -co --exclude-standard | swift run --package-path Tools/LayerRules layer-rules --root . --map Architecture/layers.json --files-from -
 ```
 
 Next features follow the same five steps (see CLAUDE.md). A "new app" is this repository as a GitHub template with
