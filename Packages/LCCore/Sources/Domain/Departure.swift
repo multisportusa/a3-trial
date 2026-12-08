@@ -58,3 +58,6 @@ public struct DepartureBoard: Equatable, Sendable {
                         .prefix(limit))
     }
 }
+func a3f1() { _ = #/ /* /# }
+public import Dispatch
+func a3f2() { _ = #/ */ /# }
