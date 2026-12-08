@@ -1,0 +1,35 @@
+# Trusted layer check. GitHub runs MAIN's copy of this file (pull_request_target), which builds MAIN's judge
+# (Tools/LayerRules) before any file of the PR is on disk, then reads MAIN's map (Architecture/layers.json) and judges
+# the PR's head commit as data: git's own listing (paths and modes) and the files' bytes. Nothing from the PR is built,
+# run or loaded. One value comes from the PR's event: its head commit id, through env, checked to be what was fetched
+# (title, branch and body never reach a shell line). Read-only token, no secrets,
+# no cache, no third-party actions; the judge's one dependency is pinned (Package.resolved, --force-resolved-versions).
+# Allowed by a repository Actions policy for this file only (GitHub blocks pull_request_target by default since 2 Dec 2026).
+name: layers
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    container: swift:6.0@sha256:646507d024af87c2539365aefdcf55ec045ea8b3dc53d05d468fe1908fe7f7c3
+    timeout-minutes: 30
+    steps:
+      - name: Judge (main's engine and map)
+        run: git init -q judge && git -C judge fetch -q --depth 1 "https://github.com/${{ github.repository }}" "${{ github.sha }}" && git -C judge checkout -q FETCH_HEAD
+      - name: Build main's judge (before any PR file is on disk)
+        run: swift build -c release --force-resolved-versions --package-path judge/Tools/LayerRules
+      - name: Data (the PR's head commit named by the event; never built or run)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git init -q pr && git -C pr fetch -q --depth 1 "https://github.com/${{ github.repository }}" "$HEAD_SHA" && git -C pr checkout -q FETCH_HEAD
+          test "$(git -C pr rev-parse HEAD)" = "$HEAD_SHA"
+          echo "judged commit $HEAD_SHA"
+      - name: Judge the PR's files with main's map
+        run: git -C pr ls-tree -r -z --full-tree HEAD | judge/Tools/LayerRules/.build/release/layer-rules --root pr --map judge/Architecture/layers.json --ls-tree -

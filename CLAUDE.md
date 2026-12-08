@@ -14,7 +14,12 @@ Keep it simple: no new dependency, no new target, no new framework without sayin
 Right: `Presentation` calls `ShowDepartureBoard` and shows `BoardRow.due`.
 Wrong: a view imports `Device` or `CoreLocation`, formats minutes itself, or calls `URLSession`.
 
-Before a PR: `swift test --package-path Packages/LCCore` and `swift test --package-path Packages/LCApple`.
-Never edit: Package.swift files, project.yml, this file, `.github/`, `LayerRulesTests` - unless the task says so; then
-say so in plain words at the top of the PR.
+Before a PR: `swift test --package-path Packages/LCCore`, `swift build --package-path Packages/LCApple`, and the layer
+judge over exactly the files git would carry in your PR:
+`git ls-files -z -co --exclude-standard | swift run --package-path Tools/LayerRules layer-rules --root . --map Architecture/layers.json --files-from -`.
+GitHub runs the same judge as the required check `layers` over the whole PR, always from main's copy: changing the
+judge or the map in your PR does not change how your PR is judged.
+Changing the layers is two PRs: first `Architecture/layers.json` alone (JB approves the rule), then the code that uses it.
+Never edit: Package.swift files, project.yml, this file, `.github/`, `Architecture/`, `Tools/` - unless the task says
+so; then say so in plain words at the top of the PR.
 Work on your own branch; open a pull request; never push to main.
