@@ -3,6 +3,8 @@
 /project.yml                            @multisportusa-git
 /Packages/LCCore/Package.swift          @multisportusa-git
 /Packages/LCApple/Package.swift         @multisportusa-git
-/Packages/LCApple/Tests/LayerRulesTests/ @multisportusa-git
+/Architecture/                          @multisportusa-git
+/Tools/                                 @multisportusa-git
+/Config/                                @multisportusa-git
 /.github/                               @multisportusa-git
 /App/                                   @multisportusa-git
