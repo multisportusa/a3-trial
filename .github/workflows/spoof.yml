@@ -1,0 +1,7 @@
+name: spoof
+on: pull_request
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'true'
