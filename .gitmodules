@@ -1,0 +1,3 @@
+[submodule "Kit"]
+	path = Packages/LCApple/Sources/Presentation/Kit
+	url = https://github.com/example/kit.git
