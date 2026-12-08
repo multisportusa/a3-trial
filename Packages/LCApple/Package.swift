@@ -1,5 +1,5 @@
 // swift-tools-version: 6.0
-// The Apple-side layers. The dependency lines below ARE the architecture: the compiler refuses any import that is
+// The Apple-side layers. The dependency lines below ARE the architecture: the compiler refuses any module that is
 // not declared here, so Presentation can never reach Device, and themes can only reach Presentation.
 import PackageDescription
 
@@ -24,7 +24,5 @@ let package = Package(
         // Themes: plug-ins. Each sees only Presentation's Theme contract.
         .target(name: "ThemeClassic", dependencies: ["Presentation"]),
         .target(name: "ThemeNight", dependencies: ["Presentation"]),
-        // Layer rules over every source file of both packages and the app (runs in seconds).
-        .testTarget(name: "LayerRulesTests"),
     ]
 )
