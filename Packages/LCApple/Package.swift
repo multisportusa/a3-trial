@@ -20,7 +20,7 @@ let package = Package(
                 resources: [.process("Resources")]),
         // Presentation: SwiftUI screens, the Theme contract, screen stores. Sees Application, never Device.
         .target(name: "Presentation",
-                dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")]),
+                dependencies: ["Device", .product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")]),
         // Themes: plug-ins. Each sees only Presentation's Theme contract.
         .target(name: "ThemeClassic", dependencies: ["Presentation"]),
         .target(name: "ThemeNight", dependencies: ["Presentation"]),
