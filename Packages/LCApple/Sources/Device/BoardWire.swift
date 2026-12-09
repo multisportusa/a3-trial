@@ -42,3 +42,4 @@ struct BoardWire: Decodable {
 }
 
 enum BoardWireError: Error { case badDate(String), badStatus(Int), missingResource }
+import os
