@@ -13,7 +13,9 @@ targets:
   LondonCommuter:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes: ["*.storekit"]
     configFiles:
       Debug: Config/App.xcconfig
       Release: Config/App.xcconfig
@@ -21,11 +23,14 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next   # a new app beside today's
         SWIFT_VERSION: "6.0"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1"
         DEVELOPMENT_TEAM: HXPCQ5MYQ7          # same team as today's app
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: "LC Next"
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
     info:
       path: App/Info.plist
       properties:
@@ -45,12 +50,51 @@ targets:
         product: ThemeClassic
       - package: LCApple
         product: ThemeNight
+      - target: LCWidgets
+  LCWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next.widgets
+        SWIFT_VERSION: "6.0"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "LC Next Widgets"
+        INFOPLIST_KEY_NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    info:
+      path: Widgets/Info.plist
+      properties:
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    dependencies:
+      - package: LCApple
+        product: LiveActivityUI
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+  StoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [StoreTests, {path: App/LCNext.storekit, buildPhase: resources}]
+    settings: { base: { SWIFT_VERSION: "6.0", GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next.storetests, TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LondonCommuter.app/LondonCommuter", BUNDLE_LOADER: "$(TEST_HOST)" } }
+    dependencies:
+      - target: LondonCommuter
+      - package: LCApple
+        product: Device
+      - package: LCCore
+        product: Application
+      - sdk: StoreKitTest.framework
 schemes:
   LondonCommuter:
     build:
       targets:
         LondonCommuter: all
+    run:
+      storeKitConfiguration: App/LCNext.storekit
     test:
       targets:
+        - StoreTests
         - package: LCCore/DomainTests
         - package: LCCore/ApplicationTests
+        - package: LCApple/LayerRulesTests
