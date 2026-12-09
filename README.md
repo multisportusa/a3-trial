@@ -40,3 +40,4 @@ git ls-files -z -co --exclude-standard | swift run --package-path Tools/LayerRul
 Next features follow the same five steps (see CLAUDE.md). A "new app" is this repository as a GitHub template with
 the LC content removed: that template is the factory's seed, kept app-free.
 
+
