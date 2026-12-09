@@ -13,3 +13,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift test --package-path Packages/LCCore
+# a3 m1: workflow change on main after pre-wf was cut
