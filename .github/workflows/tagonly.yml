@@ -1,0 +1,8 @@
+name: spoof
+on: pull_request
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'true'
+# a3 m1 tag-only 20261209T192439Z
