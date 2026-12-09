@@ -1,0 +1,15 @@
+name: e0-v21
+on: { push: { branches: [e0-rel] } }
+permissions: { contents: read }
+jobs:
+  apple:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: release path as Xcode Cloud runs it (post-clone script, then Release archive, app + widget extension)
+        run: |
+          CI_PRIMARY_REPOSITORY_PATH=$PWD sh ci_scripts/ci_post_clone.sh
+          xcodebuild archive -project LondonCommuter.xcodeproj -scheme LondonCommuter -configuration Release -destination generic/platform=iOS -archivePath $RUNNER_TEMP/LC.xcarchive CODE_SIGNING_ALLOWED=NO -quiet
+          ls $RUNNER_TEMP/LC.xcarchive/Products/Applications/LondonCommuter.app/PlugIns/
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" -c "Print :NSSupportsLiveActivities" $RUNNER_TEMP/LC.xcarchive/Products/Applications/LondonCommuter.app/Info.plist
+          echo RELEASE_ARCHIVE_OK

@@ -2,11 +2,11 @@ import XCTest
 import Domain
 
 final class DepartureTests: XCTestCase {
-    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    let t0 = Instant(secondsSince1970: 1_800_000_000)
 
     func dep(_ line: String, in seconds: TimeInterval, late: TimeInterval = 0) -> Departure {
         Departure(line: line, mode: "tube", destination: "X", platform: "1",
-                  scheduled: t0.addingTimeInterval(seconds - late), expected: t0.addingTimeInterval(seconds))
+                  scheduled: t0.adding(seconds: seconds - late), expected: t0.adding(seconds: seconds))
     }
 
     func testMinutesAwayNeverNegative() {

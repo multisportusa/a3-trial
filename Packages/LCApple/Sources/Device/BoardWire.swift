@@ -25,10 +25,10 @@ struct BoardWire: Decodable {
             guard let expected = Self.date(row.expectedAt), let scheduled = Self.date(row.scheduledAt) else { return nil }
             return Departure(line: row.line, mode: row.mode, destination: row.destination,
                              platform: (row.platform?.isEmpty ?? true) ? nil : row.platform,
-                             scheduled: scheduled.addingTimeInterval(shift), expected: expected.addingTimeInterval(shift),
+                             scheduled: Instant(scheduled.addingTimeInterval(shift)), expected: Instant(expected.addingTimeInterval(shift)),
                              cancelled: row.status?.lowercased() == "cancelled")
         }
-        return DepartureBoard(station: station, generatedAt: generated.addingTimeInterval(shift),
+        return DepartureBoard(station: station, generatedAt: Instant(generated.addingTimeInterval(shift)),
                               departures: departures, messages: (messages ?? []).map(\.text))
     }
 
@@ -42,3 +42,6 @@ struct BoardWire: Decodable {
 }
 
 enum BoardWireError: Error { case badDate(String), badStatus(Int), missingResource }
+
+/// The edge: Foundation time in, core time out.
+extension Instant { public init(_ d: Date) { self.init(secondsSince1970: d.timeIntervalSince1970) } }

@@ -21,7 +21,10 @@ struct LondonCommuterApp: App {
         } else {
             source = (try? RecordedBoardSource.bundledRail()) ?? EmptySource()  // recorded board otherwise
         }
-        store = BoardStore(show: ShowDepartureBoard(source: source), station: StationID("CTN"), title: "Charlton")
+        // SPIKE (PREP-7, not product code): start one Live Activity through the Application port.
+        let tracker: any LiveDepartureTracker = LiveActivityTracker()
+        Task { _ = await tracker.start(line: "Southeastern", destination: "London Cannon Street", due: "3 min", status: "On time") }
+        store = BoardStore(show: ShowDepartureBoard(source: source, now: { Instant(Date()) }), station: StationID("CTN"), title: "Charlton")
     }
 
     var body: some Scene {
@@ -35,6 +38,6 @@ struct LondonCommuterApp: App {
 
 private struct EmptySource: BoardSource {
     func board(for station: StationID) async throws -> DepartureBoard {
-        DepartureBoard(station: station, generatedAt: Date(), departures: [])
+        DepartureBoard(station: station, generatedAt: Instant(Date()), departures: [])
     }
 }
