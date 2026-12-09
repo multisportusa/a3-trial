@@ -1,0 +1,24 @@
+name: e0-v21
+on: { push: { branches: [e0-v21] } }
+permissions: { contents: read }
+jobs:
+  apple:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - name: core tests (pure core, RealModule)
+        run: cd Packages/LCCore && swift test 2>&1 | tail -4
+      - name: Apple packages clean build + Device tests (London clock)
+        run: cd Packages/LCApple && swift build 2>&1 | tail -2 && swift test --filter DeviceTests 2>&1 | tail -3
+      - name: S3b closed world on built Presentation
+        run: |
+          cd Packages/LCApple && O=$(find .build -name Presentation.o -path "*Products*" | head -1); echo "$O"
+          NEW=$(sh ../../pres_used.sh "$O" | grep -vxF -f ../../presentation_allowlist.txt || true); echo "new types: [$NEW]"; test -z "$NEW"
+      - name: app + widget extension + StoreKitTest on a simulator
+        run: |
+          brew install xcodegen >/dev/null && xcodegen generate
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in sorted(d.items(),reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "sim $UDID"
+          xcodebuild test -project LondonCommuter.xcodeproj -scheme LondonCommuter -destination "id=$UDID" -only-testing:StoreTests CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "Test Case|error:|TEST |Executed" | tail -8
+          test ${PIPESTATUS[0]:-0} -eq 0 || exit 1

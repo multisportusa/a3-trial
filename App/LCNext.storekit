@@ -1,0 +1,24 @@
+{
+  "identifier" : "LCNEXT01",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : { "_applicationInternalID" : "1", "_developerTeamID" : "HXPCQ5MYQ7", "_lastSynchronizedDate" : 0 },
+  "subscriptionGroups" : [
+    {
+      "id" : "21000001",
+      "localizations" : [],
+      "name" : "LC Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "4.99", "familyShareable" : false,
+          "groupNumber" : 1, "internalID" : "6700000001",
+          "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Alerts and predictions", "displayName" : "LC Pro Monthly", "locale" : "en_GB" } ],
+          "productID" : "lcnext.pro.monthly", "recurringSubscriptionPeriod" : "P1M", "referenceName" : "Pro Monthly",
+          "subscriptionGroupID" : "21000001", "type" : "RecurringSubscription", "winbackOffers" : []
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 4, "minor" : 0 }
+}
