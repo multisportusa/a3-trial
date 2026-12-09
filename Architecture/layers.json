@@ -1,18 +1,134 @@
 {
-  "version": 1,
-  "layers": [
-    { "name": "Domain",           "paths": ["Packages/LCCore/Sources/Domain/**"],           "imports": ["Foundation"] },
-    { "name": "Application",      "paths": ["Packages/LCCore/Sources/Application/**"],      "imports": ["Foundation", "Domain"] },
-    { "name": "Device",           "paths": ["Packages/LCApple/Sources/Device/**"],          "imports": ["Foundation", "Domain", "Application", "CoreLocation", "MapKit", "WeatherKit", "Network", "os"] },
-    { "name": "Presentation",     "paths": ["Packages/LCApple/Sources/Presentation/**"],    "imports": ["SwiftUI", "Foundation", "Observation", "Domain", "Application"] },
-    { "name": "Themes",           "paths": ["Packages/LCApple/Sources/Theme*/**"],          "imports": ["SwiftUI", "Presentation"] },
-    { "name": "App",              "paths": ["App/**"],                                      "imports": ["SwiftUI", "Foundation", "Domain", "Application", "Device", "Presentation", "Theme*"] },
-    { "name": "DomainTests",      "paths": ["Packages/LCCore/Tests/DomainTests/**"],        "imports": ["XCTest", "Testing", "Foundation", "Domain"] },
-    { "name": "ApplicationTests", "paths": ["Packages/LCCore/Tests/ApplicationTests/**"],   "imports": ["XCTest", "Testing", "Foundation", "Domain", "Application"] },
-    { "name": "Manifests",        "paths": ["Packages/LCCore/Package.swift", "Packages/LCApple/Package.swift", "Tools/LayerRules/Package.swift"], "imports": ["PackageDescription"] },
-    { "name": "LayerRules",       "paths": ["Tools/LayerRules/Sources/**"],                 "imports": ["Foundation", "LayerRulesKit", "SwiftParser", "SwiftSyntax"] }
-  ],
-  "limits": [
-    { "paths": ["App/**"], "maxFiles": 1, "maxLines": 80 }
-  ]
+ "version": 1,
+ "layers": [
+  {
+   "name": "Domain",
+   "paths": [
+    "Packages/LCCore/Sources/Domain/**"
+   ],
+   "imports": [
+    "Foundation"
+   ]
+  },
+  {
+   "name": "Application",
+   "paths": [
+    "Packages/LCCore/Sources/Application/**"
+   ],
+   "imports": [
+    "Foundation",
+    "Domain"
+   ]
+  },
+  {
+   "name": "Device",
+   "paths": [
+    "Packages/LCApple/Sources/Device/**"
+   ],
+   "imports": [
+    "Foundation",
+    "Domain",
+    "Application",
+    "CoreLocation",
+    "MapKit",
+    "WeatherKit",
+    "Network"
+   ]
+  },
+  {
+   "name": "Presentation",
+   "paths": [
+    "Packages/LCApple/Sources/Presentation/**"
+   ],
+   "imports": [
+    "SwiftUI",
+    "Foundation",
+    "Observation",
+    "Domain",
+    "Application"
+   ]
+  },
+  {
+   "name": "Themes",
+   "paths": [
+    "Packages/LCApple/Sources/Theme*/**"
+   ],
+   "imports": [
+    "SwiftUI",
+    "Presentation"
+   ]
+  },
+  {
+   "name": "App",
+   "paths": [
+    "App/**"
+   ],
+   "imports": [
+    "SwiftUI",
+    "Foundation",
+    "Domain",
+    "Application",
+    "Device",
+    "Presentation",
+    "Theme*"
+   ]
+  },
+  {
+   "name": "DomainTests",
+   "paths": [
+    "Packages/LCCore/Tests/DomainTests/**"
+   ],
+   "imports": [
+    "XCTest",
+    "Testing",
+    "Foundation",
+    "Domain"
+   ]
+  },
+  {
+   "name": "ApplicationTests",
+   "paths": [
+    "Packages/LCCore/Tests/ApplicationTests/**"
+   ],
+   "imports": [
+    "XCTest",
+    "Testing",
+    "Foundation",
+    "Domain",
+    "Application"
+   ]
+  },
+  {
+   "name": "Manifests",
+   "paths": [
+    "Packages/LCCore/Package.swift",
+    "Packages/LCApple/Package.swift",
+    "Tools/LayerRules/Package.swift"
+   ],
+   "imports": [
+    "PackageDescription"
+   ]
+  },
+  {
+   "name": "LayerRules",
+   "paths": [
+    "Tools/LayerRules/Sources/**"
+   ],
+   "imports": [
+    "Foundation",
+    "LayerRulesKit",
+    "SwiftParser",
+    "SwiftSyntax"
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "paths": [
+    "App/**"
+   ],
+   "maxFiles": 1,
+   "maxLines": 80
+  }
+ ]
 }
