@@ -1,0 +1,29 @@
+# SwiftUI/SwiftUICore public types left OUT of the seed because they reach storage, the network, files or other apps.
+# Code-owned (P2 S5). Seed = every other public type of the iOS SDK interfaces (generated, 9 Dec 2026, iPhoneSimulator27.2).
+AppStorage
+AsyncImage
+AsyncImagePhase
+DocumentGroup
+ExportFilesAction
+FileDocument
+FileDocumentConfiguration
+FileDocumentReadConfiguration
+FileDocumentWriteConfiguration
+FocusedSceneStorage
+ImportFilesAction
+Link
+NewDocumentAction
+OpenDocumentAction
+OpenImmersiveSpaceAction
+OpenURLAction
+OpenWindowAction
+PasteButton
+ReferenceFileDocument
+ReferenceFileDocumentConfiguration
+SceneStorage
+ShareLink
+defaultAppStorage
+_AsyncImageConditionalContent
+# Internal names the widened seed would otherwise admit (v2.5 review m3), reviewed 10 Dec: storage-related.
+SceneStorageTransformBox
+UserDefaultLocation

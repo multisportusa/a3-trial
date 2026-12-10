@@ -10,8 +10,9 @@ let package = Package(
         .library(name: "Domain", targets: ["Domain"]),
         .library(name: "Application", targets: ["Application"]),
     ],
+    dependencies: [.package(url: "https://github.com/apple/swift-numerics", exact: "1.1.1")],
     targets: [
-        .target(name: "Domain"),                                   // what a departure is; no I/O
+        .target(name: "Domain", dependencies: [.product(name: "RealModule", package: "swift-numerics")]),                                   // what a departure is; no I/O
         .target(name: "Application", dependencies: ["Domain"]),    // use cases, ports (protocols), screen state
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
         .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain"]),

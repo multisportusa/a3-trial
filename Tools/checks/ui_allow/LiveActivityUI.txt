@@ -1,0 +1,10 @@
+# Live Activity views only (P2 m3: Date is allowed here and nowhere else in the UI).
+Foundation.Date
+ActivityKit.ActivityAttributes
+WidgetKit.ActivityConfiguration
+WidgetKit.ActivityViewContext
+WidgetKit.DynamicIsland
+WidgetKit.DynamicIslandExpandedContent
+WidgetKit.DynamicIslandExpandedRegion
+WidgetKit.DynamicIslandExpandedRegionPosition
+WidgetKit.extension

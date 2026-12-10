@@ -7,7 +7,7 @@ import ThemeClassic
 import ThemeNight
 
 /// Composition root: the only place that sees every layer. It picks the adapters and the theme, and wires them.
-/// No feature code lives here (LayerRulesTests.testTheAppShellOnlyWires).
+/// No feature code lives here (LayerRules: one file, 80 lines; S3b: one built object).
 @main
 struct LondonCommuterApp: App {
     private let store: BoardStore
@@ -21,7 +21,7 @@ struct LondonCommuterApp: App {
         } else {
             source = (try? RecordedBoardSource.bundledRail()) ?? EmptySource()  // recorded board otherwise
         }
-        store = BoardStore(show: ShowDepartureBoard(source: source), station: StationID("CTN"), title: "Charlton")
+        store = BoardStore(show: ShowDepartureBoard(source: source, now: { Instant(Date()) }), station: StationID("CTN"), title: "Charlton")
     }
 
     var body: some Scene {
@@ -30,11 +30,5 @@ struct LondonCommuterApp: App {
                 .environment(\.theme, ClassicTheme())      // swap to NightTheme() for the night look
                 .environment(\.boardTemplate, ListTemplate()) // swap to SignTemplate() for the platform-sign rows
         }
-    }
-}
-
-private struct EmptySource: BoardSource {
-    func board(for station: StationID) async throws -> DepartureBoard {
-        DepartureBoard(station: station, generatedAt: Date(), departures: [])
     }
 }

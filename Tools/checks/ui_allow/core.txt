@@ -1,0 +1,2 @@
+# Domain/Application/maths objects: reviewed C names beyond the SDK's libsystem_m + libcompiler_rt exports
+# (the script reads those from the SDK). None needed today. Code-owned.

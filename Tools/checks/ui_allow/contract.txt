@@ -1,0 +1,2 @@
+# ActivityContract: data-only types of the one framework it belongs to. Code-owned.
+ActivityKit.ActivityAttributes

@@ -1,0 +1,69 @@
+# The PR checks of record (P2 S4). Two jobs, `layers` and `simulator`, both required (J15). Code-owned (.github/).
+name: apple
+on:
+  pull_request:
+  push: { branches: [main, e0-v23] }
+permissions: { contents: read }
+env:
+  XCODE: /Applications/Xcode_27.2.app      # pinned (v2.4 review m2): the Xcode the seed was generated with; moved only by a structure PR
+defaults: { run: { shell: "bash -euo pipefail {0}" } }
+jobs:
+  layers:
+    timeout-minutes: 30
+    runs-on: xcode-27              # GitHub's Xcode 27 image (macOS 27, arm64); images are named by Xcode major
+    steps:
+      - uses: actions/checkout@v4
+      - name: pinned Xcode
+        run: |
+          ls -d /Applications/Xcode*.app; xcrun simctl list runtimes | grep iOS || true
+          test -d "$XCODE" || { echo "pinned Xcode $XCODE is not on this runner"; exit 1; }
+          sudo xcode-select -s "$XCODE"; xcodebuild -version
+      - name: generated allowlist block equals what the pinned SDK gives (both ways)
+        run: |
+          bash Tools/checks/gen_swiftui_seed.sh > $RUNNER_TEMP/gen.txt
+          sed -n '/^# BEGIN GENERATED/,/^# END GENERATED/p' Tools/checks/ui_allow/common.txt | grep -v '^#' > $RUNNER_TEMP/block.txt
+          diff <(LC_ALL=C sort $RUNNER_TEMP/gen.txt) <(LC_ALL=C sort $RUNNER_TEMP/block.txt) && echo SEED_EQUAL
+      - name: core tests
+        run: swift test --package-path Packages/LCCore
+      - name: layer rules (S3a)
+        run: swift test --package-path Tools/LayerRules
+      - name: project as Xcode Cloud makes it (post-clone, pinned packages)
+        run: CI_PRIMARY_REPOSITORY_PATH=$PWD sh ci_scripts/ci_post_clone.sh
+      - name: Debug simulator build + S3b
+        run: |
+          xcodebuild build -project LondonCommuter.xcodeproj -scheme LondonCommuter -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO -quiet
+          python3 -I Tools/checks/ui_closed_world.py $RUNNER_TEMP/dd/Build/Intermediates.noindex
+      - name: Release device build + S3b
+        run: |
+          xcodebuild build -project LondonCommuter.xcodeproj -scheme LondonCommuter -configuration Release -destination generic/platform=iOS -derivedDataPath $RUNNER_TEMP/ddrel -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO BROKER_API_KEY=ci-dummy -quiet
+          python3 -I Tools/checks/ui_closed_world.py $RUNNER_TEMP/ddrel/Build/Intermediates.noindex
+      - name: Release archive without the broker key is refused (P7 B8)
+        run: |
+          if xcodebuild archive -project LondonCommuter.xcodeproj -scheme LondonCommuter -configuration Release -destination generic/platform=iOS -archivePath $RUNNER_TEMP/nokey.xcarchive -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO -quiet > $RUNNER_TEMP/nokey.log 2>&1; then echo "UNEXPECTED: built without key"; exit 1; fi
+          grep -m1 "Release build without BROKER_API_KEY" $RUNNER_TEMP/nokey.log
+      - name: Release archive with a key holds the extension and no StoreKit test file
+        run: |
+          xcodebuild archive -project LondonCommuter.xcodeproj -scheme LondonCommuter -configuration Release -destination generic/platform=iOS -archivePath $RUNNER_TEMP/LC.xcarchive -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO BROKER_API_KEY=ci-dummy -quiet
+          A=$RUNNER_TEMP/LC.xcarchive/Products/Applications/LondonCommuter.app
+          ls $A/PlugIns/LCWidgets.appex >/dev/null
+          if find $A -name '*.storekit' | grep .; then echo "a StoreKit test file ships"; exit 1; fi
+          echo RELEASE_ARCHIVE_OK
+  simulator:
+    # Tests that need an iOS simulator: StoreKit through the Device port, and the Device package's tests (one boot).
+    # CONTAINMENT, not a fix (P4 E46, J18): Xcode 26.6 + iOS 26.2. On GitHub's xcode-27 image hosted tests hang after the
+    # simulator boots (the same Xcode 27.2 passes on the Mac, E37); on iOS 26.5 Apple's FB22237318 blocks local StoreKit
+    # tests (E35). The app is built and checked with the pinned Xcode in `layers`. Cause open: Stage 1 item 10.
+    timeout-minutes: 20
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode 26.6 for this job (see above)
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app && xcodebuild -version
+      - name: project (post-clone)
+        run: CI_PRIMARY_REPOSITORY_PATH=$PWD sh ci_scripts/ci_post_clone.sh
+      - name: StoreKitTest through the Device port + DeviceTests (iOS 26.2)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for x in d.get('com.apple.CoreSimulator.SimRuntime.iOS-26-2',[]) if x['name'].startswith('iPhone')))") || { echo "iOS 26.2 runtime not on this runner"; exit 1; }
+          # own 10-minute alarm, so a hang still prints the log tail before the job limit
+          if ! perl -e 'alarm shift; exec @ARGV' 600 xcodebuild test -project LondonCommuter.xcodeproj -scheme LondonCommuter -destination "id=$UDID" -only-testing:StoreTests -only-testing:DeviceTests -derivedDataPath $RUNNER_TEMP/dd2 -disableAutomaticPackageResolution CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES > $RUNNER_TEMP/store.log 2>&1; then tail -80 $RUNNER_TEMP/store.log; exit 1; fi
+          grep -E "E3[4-9]|E4[0-9]|Test Case|TEST |Executed" $RUNNER_TEMP/store.log
